@@ -1,0 +1,46 @@
+package com.example.voicetext
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class TranscriptTest {
+    private val t = Transcript()
+
+    @Test
+    fun commitAppends() {
+        t.applyEvents("""[{"type":"commit","words":[{"text":"আমি"},{"text":"বাংলায়"}]}]""")
+        t.applyEvents("""[{"type":"commit","words":[{"text":"গান"}]},{"type":"eou","at":1.0,"p":0.9}]""")
+        assertEquals("আমি বাংলায় গান", t.finalText)
+    }
+
+    @Test
+    fun partialReplacesPreviousPartial() {
+        t.applyEvents("""[{"type":"partial","open":[{"text":"আমি"}],"tail":[]}]""")
+        t.applyEvents("""[{"type":"partial","open":[{"text":"আমি"}],"tail":[{"text":"যাই"}]}]""")
+        assertEquals("", t.finalText)
+        assertEquals("আমি যাই", t.partialText)
+        t.clearPartial()
+        assertEquals("", t.partialText)
+    }
+
+    @Test
+    fun partialFollowsFinalWithASpace() {
+        t.applyEvents(
+            """[{"type":"commit","words":[{"text":"আমি"}]},{"type":"partial","open":[],"tail":[{"text":"যাই"}]}]""",
+        )
+        assertEquals("আমি যাই", t.finalText + t.partialText)
+    }
+
+    @Test
+    fun replaceReplacesAllFinalWords() {
+        t.applyEvents("""[{"type":"commit","words":[{"text":"ভুল"}]}]""")
+        t.applyEvents("""[{"type":"replace","words":[{"text":"ঠিক"}]}]""")
+        assertEquals("ঠিক", t.finalText)
+    }
+
+    @Test
+    fun joinSkipsTheSpace() {
+        t.appendWords("""[{"text":"বাংলা"},{"text":"দেশ","join":true},{"text":"।","join":true}]""")
+        assertEquals("বাংলাদেশ।", t.finalText)
+    }
+}

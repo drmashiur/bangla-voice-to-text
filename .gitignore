@@ -1,0 +1,12 @@
+.DS_Store
+.gradle/
+.kotlin/
+build/
+app/build/
+app/.cxx/
+local.properties
+third_party/
+# Unpacked by setup.sh
+app/src/main/assets/bn.tzf
+app/src/main/assets/silero_vad.onnx
+releases/
