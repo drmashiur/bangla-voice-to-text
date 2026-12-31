@@ -11,6 +11,11 @@ Everything runs on the phone, offline, using **tinyasr**.
 **Out of scope:** accounts, history, settings, language picker, cloud calls, analytics, saving audio.
 Do not add features that are not listed here.
 
+## Version 2 (requested by the owner; overrides the sections below where they differ)
+Editable result text, Copy and Share buttons beside Attach file, audio received through Android's share sheet (confirmed
+before transcription), a higher Record button, and a picker that starts at recordings or the last used place. Version 1 is
+git tag `v1.0`.
+
 ## Offline requirement (mandatory)
 - The Bengali model and VAD file are **embedded in the APK** as assets. The app works
   from the first launch with no internet, including a fresh install in airplane mode.

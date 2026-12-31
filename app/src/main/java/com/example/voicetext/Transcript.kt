@@ -7,6 +7,7 @@ import org.json.JSONObject
 class Transcript {
     private val final = StringBuilder()
     private var partial = emptyList<Word>()
+    private var newParagraph = false
 
     private data class Word(val text: String, val join: Boolean)
 
@@ -26,6 +27,12 @@ class Transcript {
     fun clear() {
         final.clear()
         partial = emptyList()
+        newParagraph = false
+    }
+
+    /** The next words start a new paragraph. Used between several files. */
+    fun startParagraph() {
+        newParagraph = final.isNotEmpty()
     }
 
     fun clearPartial() {
@@ -58,7 +65,9 @@ class Transcript {
 
     private fun append(words: List<Word>) {
         for (w in words) {
-            if (final.isNotEmpty() && !w.join) final.append(' ')
+            if (newParagraph) final.append("\n\n")
+            else if (final.isNotEmpty() && !w.join) final.append(' ')
+            newParagraph = false
             final.append(w.text)
         }
     }

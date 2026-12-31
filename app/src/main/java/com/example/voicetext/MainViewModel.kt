@@ -1,12 +1,16 @@
 package com.example.voicetext
 
 import android.app.Application
+import android.content.ContentResolver
 import android.net.Uri
+import android.os.Bundle
 import android.provider.OpenableColumns
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.ensureActive
@@ -22,6 +26,9 @@ import kotlin.coroutines.coroutineContext
 
 enum class Mode { LOADING, FAILED, IDLE, RECORDING, STOPPING, FILE }
 
+/** An audio file another app shared, waiting for the user to confirm. */
+data class SharedAudio(val uri: Uri, val name: String)
+
 data class UiState(
     val mode: Mode = Mode.LOADING,
     val finalText: String = "",
@@ -32,10 +39,11 @@ data class UiState(
     /** String resource to show, or 0. */
     val message: Int = 0,
     val detail: String = "",
+    val pending: List<SharedAudio> = emptyList(),
 )
 
-class MainViewModel(app: Application) : AndroidViewModel(app) {
-    private val _state = MutableStateFlow(UiState())
+class MainViewModel(app: Application, saved: SavedStateHandle) : AndroidViewModel(app) {
+    private val _state = MutableStateFlow(restore(saved.get<Bundle>(DRAFT)))
     val state = _state.asStateFlow()
 
     // Every tinyasr call happens on this one thread.
@@ -48,6 +56,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private var fileJob: Job? = null
 
     init {
+        // The text (with any edits) survives Android closing the app in the background.
+        saved.setSavedStateProvider(DRAFT) {
+            val s = _state.value
+            Bundle().apply {
+                putString("text", s.finalText)
+                putStringArray("uris", s.pending.map { it.uri.toString() }.toTypedArray())
+                putStringArray("names", s.pending.map { it.name }.toTypedArray())
+            }
+        }
         viewModelScope.launch(inference) {
             try {
                 models = TinyAsr.load(asset("bn.tzf").path, asset("silero_vad.onnx").path)
@@ -78,7 +95,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun begin(mode: Mode, fileName: String = "") {
         transcript.clear()
-        _state.value = UiState(mode = mode, fileName = fileName)
+        _state.update { UiState(mode = mode, fileName = fileName, pending = it.pending) }
     }
 
     private fun publish() {
@@ -138,21 +155,87 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun transcribeFile(uri: Uri) {
         if (_state.value.mode != Mode.IDLE) return
-        begin(Mode.FILE, displayName(uri))
+        transcribeFiles(listOf(SharedAudio(uri, displayName(uri))))
+    }
+
+    /** Checks files shared by another app and offers them; nothing is transcribed or replaced until confirmed. */
+    fun receiveShared(uris: List<Uri>) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val good = ArrayList<SharedAudio>()
+            var message = 0
+            val bad = ArrayList<String>()
+            for (uri in uris) {
+                val name = displayName(uri)
+                try {
+                    require(uri.scheme == ContentResolver.SCHEME_CONTENT) { "Not a content URI" }
+                    AudioDecoder(getApplication(), uri).close()
+                    good.add(SharedAudio(uri, name))
+                } catch (e: Exception) {
+                    Log.e(TAG, "Cannot import", e)
+                    message = if (e is NoAudioTrackException) R.string.error_no_audio else R.string.error_shared
+                    bad.add(name)
+                }
+            }
+            if (uris.isEmpty()) message = R.string.error_shared
+            _state.update {
+                it.copy(
+                    pending = good.ifEmpty { it.pending },
+                    message = message,
+                    detail = bad.joinToString("\n"),
+                )
+            }
+        }
+    }
+
+    fun confirmShared() {
+        val items = _state.value.pending
+        if (_state.value.mode != Mode.IDLE || items.isEmpty()) return
+        _state.update { it.copy(pending = emptyList()) }
+        transcribeFiles(items)
+    }
+
+    fun dismissShared() {
+        _state.update { it.copy(pending = emptyList()) }
+    }
+
+    fun editText(text: String) {
+        if (_state.value.mode != Mode.IDLE) return
+        _state.update { it.copy(finalText = text) }
+    }
+
+    /** Transcribes the files one after another, each as its own paragraph. */
+    private fun transcribeFiles(items: List<SharedAudio>) {
+        begin(Mode.FILE, items.first().name)
         fileJob = viewModelScope.launch(inference) {
             var message = 0
+            val failed = ArrayList<String>()
             try {
-                transcribe(uri)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: NoAudioTrackException) {
-                message = R.string.error_no_audio
-            } catch (e: Exception) {
-                Log.e(TAG, "File failed", e)
-                message = if (e is TinyAsrException) R.string.error_recognize else R.string.error_file
+                items.forEachIndexed { i, item ->
+                    val count = if (items.size > 1) " (${i + 1}/${items.size})" else ""
+                    _state.update { it.copy(fileName = item.name + count, progress = null) }
+                    transcript.startParagraph()
+                    try {
+                        transcribe(item.uri)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Log.e(TAG, "File failed", e)
+                        message = when {
+                            e is NoAudioTrackException -> R.string.error_no_audio
+                            e is TinyAsrException -> R.string.error_recognize
+                            else -> R.string.error_file
+                        }
+                        if (items.size > 1) failed.add(item.name)
+                    }
+                }
             } finally {
                 // Also runs on cancel.
-                _state.update { it.copy(mode = Mode.IDLE, message = message, progress = null, fileName = "") }
+                _state.update {
+                    it.copy(
+                        mode = Mode.IDLE, message = message, detail = failed.joinToString("\n"),
+                        progress = null, fileName = "",
+                    )
+                }
             }
         }
     }
@@ -225,5 +308,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private companion object {
         const val TAG = "VoiceText"
+        const val DRAFT = "draft"
+
+        fun restore(draft: Bundle?): UiState {
+            val uris = draft?.getStringArray("uris").orEmpty()
+            val names = draft?.getStringArray("names").orEmpty()
+            return UiState(
+                finalText = draft?.getString("text").orEmpty(),
+                pending = uris.zip(names) { uri, name -> SharedAudio(Uri.parse(uri), name) },
+            )
+        }
     }
 }

@@ -14,4 +14,12 @@
     <string name="error_file">ফাইলটি পড়া যায়নি। ফাইলটি ক্ষতিগ্রস্ত অথবা এই ফরম্যাট সমর্থিত নয়।</string>
     <string name="error_no_audio">এই ফাইলে কোনো অডিও নেই।</string>
     <string name="error_recognize">লেখায় রূপান্তর করা যায়নি।</string>
+    <string name="copy">কপি</string>
+    <string name="share">শেয়ার</string>
+    <string name="copied">লেখা ক্লিপবোর্ডে কপি হয়েছে</string>
+    <string name="share_text">লেখা শেয়ার করুন</string>
+    <string name="shared_audio">শেয়ার করা অডিও</string>
+    <string name="replace_warning">রূপান্তর শুরু করলে নিচের লেখা মুছে যাবে। চাইলে আগে কপি বা শেয়ার করুন।</string>
+    <string name="transcribe">লেখায় রূপান্তর করুন</string>
+    <string name="error_shared">শেয়ার করা ফাইলটি খোলা যায়নি অথবা এটি সমর্থিত অডিও নয়।</string>
 </resources>

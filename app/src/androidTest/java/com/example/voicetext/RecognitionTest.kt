@@ -108,7 +108,7 @@ class RecognitionTest {
     fun allFormatsTranscribe() {
         for (name in listOf(
             "mono16.wav", "stereo44.wav", "mono.mp3", "stereo.mp3",
-            "mono.m4a", "stereo.m4a", "mono.ogg", "stereo.ogg",
+            "mono.m4a", "stereo.m4a", "mono.ogg", "stereo.ogg", "stereo.flac", "mono.aac",
         )) {
             val pcm = decode(testFile(name))
             val seconds = pcm.size / 16000.0

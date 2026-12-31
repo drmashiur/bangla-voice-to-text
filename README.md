@@ -2,6 +2,15 @@
 
 Offline Android app: record or attach an audio file, get Bangla text. The specification is `AGENTS.md`.
 
+## Versions
+
+| Version | Git tag | APK | Adds |
+|---|---|---|---|
+| 1.0 | `v1.0` | `releases/VoiceText-1.0.apk` | Record or attach a file, get Bangla text |
+| 2.0 | `v2.0` | `releases/VoiceText-2.0.apk` | Editable text, Copy, Share, audio shared from other apps, higher record button, picker opens at recordings |
+
+`releases/` is not in git. To rebuild an old version: `git checkout v1.0`, then build as below.
+
 ## Build
 
 Needs JDK 17, Android SDK (platform 37.2, NDK 29.0.14206865, CMake 3.31.6) and Rust via rustup.
@@ -27,6 +36,17 @@ The release APK is signed with the **debug key**, for testing only.
 - AndroidX adds its own internal permission (`…DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`). It is not a network or
   user-facing permission.
 
+## Version 2 behaviour
+
+- **File picker:** opens where the last file was picked, otherwise in the first recordings folder that exists. This is a
+  hint to Android's picker; some phones' pickers may ignore it. No storage permission is used.
+- **Sharing into the app:** audio is listed for confirmation and transcribed only after you press the button. Several
+  files become one text, one paragraph each.
+- **Sharing out:** Android's share sheet, plain text. The app never sends anything itself.
+- **Draft:** the text and edits survive Android closing the app in the background, but not swiping it away from the
+  recent apps list or restarting the phone.
+- Starting a new recording, or attaching a file, still replaces the text without asking (as in version 1).
+
 ## Known limits (tinyasr commit c2e03f2, also the latest upstream on 2026-12-31)
 
 Measured on a Mac with the plain C API, without app code, on three ~10 minute recordings joined from real speech
@@ -50,5 +70,6 @@ Measured on a Mac with the plain C API, without app code, on three ~10 minute re
 - A real arm64 phone: speed, peak RAM, big-core pinning, fresh install in airplane mode.
 - Speaking into a live microphone (the emulator had no audio input).
 - A 3-minute live recording with no dropped audio.
+- WhatsApp and a real voice recorder app (neither is on the emulator; sharing was tested from the Files app).
 - The longest run through the screen itself was partial: a 30-minute MP3 was checked for progress, rotation and
   Cancel. A full 30 minutes of audio was completed only in the device test, which feeds the library directly.

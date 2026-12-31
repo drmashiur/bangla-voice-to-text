@@ -39,6 +39,17 @@ class TranscriptTest {
     }
 
     @Test
+    fun severalFilesBecomeParagraphs() {
+        t.startParagraph() // nothing yet: no leading blank lines
+        t.appendWords("""[{"text":"এক"}]""")
+        t.startParagraph()
+        t.appendWords("""[]""")
+        t.startParagraph() // a file without speech adds nothing
+        t.appendWords("""[{"text":"দুই"},{"text":"তিন"}]""")
+        assertEquals("এক\n\nদুই তিন", t.finalText)
+    }
+
+    @Test
     fun joinSkipsTheSpace() {
         t.appendWords("""[{"text":"বাংলা"},{"text":"দেশ","join":true},{"text":"।","join":true}]""")
         assertEquals("বাংলাদেশ।", t.finalText)
