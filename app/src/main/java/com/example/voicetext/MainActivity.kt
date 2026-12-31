@@ -16,6 +16,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
@@ -130,7 +131,7 @@ class MainActivity : ComponentActivity() {
                     Modifier.weight(1f).verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    RecordButton(state, 96.dp)
+                    Header(state, 96.dp)
                     Actions(state)
                     Feedback(state)
                 }
@@ -140,12 +141,21 @@ class MainActivity : ComponentActivity() {
             Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
                 // While the keyboard is open for editing, the text gets the room.
                 if (!WindowInsets.isImeVisible) {
-                    RecordButton(state, if (configuration.screenHeightDp < 700) 128.dp else 152.dp)
+                    Header(state, if (configuration.screenHeightDp < 700) 128.dp else 152.dp)
                 }
                 Actions(state)
                 Feedback(state)
                 TextArea(state, Modifier.weight(1f).fillMaxWidth().padding(top = 12.dp))
             }
+        }
+    }
+
+    /** The record button, with About in the corner so that it takes no extra height. */
+    @Composable
+    private fun Header(state: UiState, size: Dp) {
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+            RecordButton(state, size)
+            AboutButton(Modifier.align(Alignment.TopEnd))
         }
     }
 

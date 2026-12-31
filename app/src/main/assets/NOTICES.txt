@@ -1,4 +1,13 @@
-Voice to Text - third party notices
+Voice to Text
+Copyright 2026 Mashiur Rahman, PhD (https://drmashiur.com) - Apache License 2.0
+
+Third party notices
+
+Android Jetpack (AndroidX, Jetpack Compose), Kotlin and kotlinx.coroutines
+Apache License 2.0 (full text below)
+
+The Rust standard library (linked into the native library)
+Dual licensed MIT or Apache License 2.0 - https://github.com/rust-lang/rust
 
 tinyasr (speech recognition library and models, including bn.tzf)
 https://github.com/dkaraush/tinyasr - Apache License 2.0 (full text below)

@@ -1,0 +1,11 @@
+Offline Bangla Voice to Text
+Copyright 2026 Mashiur Rahman, PhD (https://drmashiur.com)
+Licensed under the Apache License, Version 2.0.
+
+Components and data distributed with the app are listed, with their licence texts, in
+app/src/main/assets/NOTICES.txt (also shown in the app under About > Licenses).
+
+Test audio
+The speech clips in app/src/androidTest/assets (except damaged.mp3, which is random bytes) are format conversions of
+one recording from the FLEURS dataset (bn_in, dev split, file 16711477411754908480.wav) by Google,
+https://huggingface.co/datasets/google/fleurs, licensed under CC BY 4.0, https://creativecommons.org/licenses/by/4.0/

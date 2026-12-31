@@ -22,4 +22,12 @@
     <string name="replace_warning">রূপান্তর শুরু করলে নিচের লেখা মুছে যাবে। চাইলে আগে কপি বা শেয়ার করুন।</string>
     <string name="transcribe">লেখায় রূপান্তর করুন</string>
     <string name="error_shared">শেয়ার করা ফাইলটি খোলা যায়নি অথবা এটি সমর্থিত অডিও নয়।</string>
+    <string name="about">পরিচিতি</string>
+    <string name="about_version">সংস্করণ %s</string>
+    <string name="about_offline">সম্পূর্ণ অফলাইন: আপনার অডিও ও লেখা ফোনেই থাকে।</string>
+    <string name="about_developer">ডেভেলপ করেছেন</string>
+    <string name="developer_name" translatable="false">Mashiur Rahman, PhD</string>
+    <string name="developer_site" translatable="false">DrMashiur.com</string>
+    <string name="licenses">লাইসেন্স</string>
+    <string name="close">বন্ধ করুন</string>
 </resources>

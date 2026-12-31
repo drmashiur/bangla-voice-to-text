@@ -16,6 +16,9 @@ Editable result text, Copy and Share buttons beside Attach file, audio received 
 before transcription), a higher Record button, and a picker that starts at recordings or the last used place. Version 1 is
 git tag `v1.0`.
 
+Version 2.1 adds an About dialog (developer, website, licences). The published app ID is `com.drmashiur.voicetext`; the
+code package stays `com.example.voicetext`.
+
 ## Offline requirement (mandatory)
 - The Bengali model and VAD file are **embedded in the APK** as assets. The app works
   from the first launch with no internet, including a fresh install in airplane mode.

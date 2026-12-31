@@ -16,7 +16,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
 
-/** Runs the real library, models and decoder on a device with synthetic Bengali speech. */
+/** Runs the real library, models and decoder on a device with real Bengali speech (see NOTICE). */
 @RunWith(AndroidJUnit4::class)
 class RecognitionTest {
     companion object {
@@ -92,7 +92,7 @@ class RecognitionTest {
 
     private fun assertBengali(label: String, text: String) {
         log("$label: $text")
-        assertTrue("$label: $text", listOf("গান", "আকাশ", "বাজার").all { it in text })
+        assertTrue("$label: $text", listOf("বিজ্ঞানীরা", "সংঘর্ষের", "বিস্ফোরণ").all { it in text })
     }
 
     @Test
@@ -148,7 +148,7 @@ class RecognitionTest {
             "30 min: ${(SystemClock.elapsedRealtime() - start) / 1000} s, ${text.length} chars, " +
                 "PSS ${info.totalPss / 1024} MiB",
         )
-        val found = Regex("আকাশ").findAll(text).count()
+        val found = Regex("বিস্ফোরণ").findAll(text).count()
         assertTrue("$found of $repeats repeats", found >= repeats * 9 / 10)
     }
 
