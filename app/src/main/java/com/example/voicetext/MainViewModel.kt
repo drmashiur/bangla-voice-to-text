@@ -51,6 +51,15 @@ class MainViewModel(app: Application, saved: SavedStateHandle) : AndroidViewMode
     private val inference = executor.asCoroutineDispatcher()
 
     private var models = 0L // touched only on the inference thread
+    val history = History(File(app.noBackupFilesDir, "history"))
+
+    private fun archive(message: Int): Int = try {
+        history.save(transcript.finalText)
+        message
+    } catch (_: java.io.IOException) {
+        if (message == 0) R.string.history_error else message
+    }
+
     private val transcript = Transcript() // likewise, except clear() while nothing runs
     private var recorder: AudioRecorder? = null
     private var fileJob: Job? = null
@@ -135,6 +144,7 @@ class MainViewModel(app: Application, saved: SavedStateHandle) : AndroidViewMode
             }
             transcript.clearPartial()
             publish()
+            message = archive(message)
             _state.update { it.copy(mode = Mode.IDLE, message = message) }
         }
     }
@@ -229,7 +239,8 @@ class MainViewModel(app: Application, saved: SavedStateHandle) : AndroidViewMode
                     }
                 }
             } finally {
-                // Also runs on cancel.
+                // Preserve any text already shown, including on cancellation.
+                message = archive(message)
                 _state.update {
                     it.copy(
                         mode = Mode.IDLE, message = message, detail = failed.joinToString("\n"),

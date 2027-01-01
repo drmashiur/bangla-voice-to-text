@@ -2,6 +2,11 @@
 
 Notable changes to this project. Versions follow `MAJOR.MINOR`.
 
+## 2.2 - 2027-01-01
+
+- View and delete original transcripts from recordings and audio files in local history. Audio is never saved.
+- Remove extra English dots after Bengali sentence endings in live and file transcription.
+
 ## 2.1 - 2026-12-31
 
 First public release.

@@ -6,6 +6,20 @@ import org.junit.Test
 class TranscriptTest {
     private val t = Transcript()
 
+    @Test fun dotAfterDandaAcrossEvents() {
+        t.applyEvents("""[{"type":"commit","words":[{"text":"শেষ।"}]},{"type":"partial","open":[{"text":"."},{"text":"আবার"}]}]""")
+        assertEquals(" আবার", t.partialText)
+        t.applyEvents("""[{"type":"commit","words":[{"text":".","join":true},{"text":"আবার"}]}]""")
+        assertEquals("শেষ। আবার", t.finalText)
+        t.applyEvents("""[{"type":"replace","words":[{"text":"শেষ। ."}]}]""")
+        assertEquals("শেষ।", t.finalText)
+    }
+
+    @Test fun fileKeepsOtherPeriods() {
+        t.appendWords("""[{"text":"হ্যাঁ।."},{"text":"3.14"},{"text":"example.com."}]""")
+        assertEquals("হ্যাঁ। 3.14 example.com.", t.finalText)
+    }
+
     @Test
     fun commitAppends() {
         t.applyEvents("""[{"type":"commit","words":[{"text":"আমি"},{"text":"বাংলায়"}]}]""")

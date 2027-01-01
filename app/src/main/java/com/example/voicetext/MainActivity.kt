@@ -155,6 +155,7 @@ class MainActivity : ComponentActivity() {
     private fun Header(state: UiState, size: Dp) {
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
             RecordButton(state, size)
+            HistoryButton(vm.history, state.mode == Mode.IDLE, Modifier.align(Alignment.TopStart))
             AboutButton(Modifier.align(Alignment.TopEnd))
         }
     }

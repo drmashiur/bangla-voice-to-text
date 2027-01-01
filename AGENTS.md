@@ -8,13 +8,15 @@ One screen with two ways to get Bengali text, shown at the bottom:
 
 Everything runs on the phone, offline, using **tinyasr**.
 
-**Out of scope:** accounts, history, settings, language picker, cloud calls, analytics, saving audio.
+**Out of scope:** accounts, settings, language picker, cloud calls, analytics, saving audio.
 Do not add features that are not listed here.
 
 ## Version 2 (requested by the owner; overrides the sections below where they differ)
 Editable result text, Copy and Share buttons beside Attach file, audio received through Android's share sheet (confirmed
 before transcription), a higher Record button, and a picker that starts at recordings or the last used place. Version 1 is
 git tag `v1.0`.
+
+Version 2.2 adds on-device text history and removes stray dots after Bengali danda.
 
 Version 2.1 adds an About dialog (developer, website, licences). The published app ID is `com.drmashiur.voicetext`; the
 code package stays `com.example.voicetext`.

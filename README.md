@@ -15,6 +15,7 @@ Developed by **Mashiur Rahman, PhD** — [DrMashiur.com](https://drmashiur.com)
 
 ## Features
 
+- Open ইতিহাস to view, select or delete original transcripts saved on this device from version 2.2 onward. Edits stay in the editor.
 - Record and watch the text appear as you speak.
 - Attach an audio file (WAV, MP3, M4A/AAC, OGG/Opus, FLAC).
 - Share a recording to the app from your voice recorder or file manager.
@@ -29,7 +30,7 @@ your phone and allow installation from that source. Needs Android 8.0 or newer (
 ## Privacy
 
 The app has no `INTERNET` permission, so it cannot send your audio or text anywhere. The only permission you are asked
-for is the microphone. It does not save your recordings. Text leaves the app only when you copy or share it.
+for is the microphone. It saves transcript history in private storage until deleted, but does not save your recordings. Text leaves the app only when you copy or share it.
 
 ## Known limits
 

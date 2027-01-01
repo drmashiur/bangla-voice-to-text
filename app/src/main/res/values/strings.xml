@@ -30,4 +30,9 @@
     <string name="developer_site" translatable="false">DrMashiur.com</string>
     <string name="licenses">লাইসেন্স</string>
     <string name="close">বন্ধ করুন</string>
+    <string name="history">ইতিহাস</string>
+    <string name="empty_history">এখনও কোনো লেখা সেভ হয়নি।</string>
+    <string name="remove_entry">মুছুন</string>
+    <string name="confirm_remove">ইতিহাস থেকে এই লেখাটি মুছে ফেলবেন?</string>
+    <string name="history_error">ইতিহাস পড়া বা সেভ করা যায়নি।</string>
 </resources>

@@ -16,12 +16,7 @@ class Transcript {
     /** Includes its leading space, so it can be appended directly to [finalText]. */
     val partialText: String
         get() = buildString {
-            var empty = final.isEmpty()
-            for (w in partial) {
-                if (!empty && !w.join) append(' ')
-                append(w.text)
-                empty = false
-            }
+            for (w in partial) appendWord(w, final.lastOrNull())
         }
 
     fun clear() {
@@ -66,10 +61,22 @@ class Transcript {
     private fun append(words: List<Word>) {
         for (w in words) {
             if (newParagraph) final.append("\n\n")
-            else if (final.isNotEmpty() && !w.join) final.append(' ')
+            final.appendWord(w, null)
             newParagraph = false
-            final.append(w.text)
         }
+    }
+
+    // The recognizer can split the danda and dot across separate events.
+    private val extraDot = Regex("""।(?:[ \t]*\.)+""")
+    private val trailingDots = Regex("""^(?:[ \t]*\.)+""")
+
+    private fun StringBuilder.appendWord(word: Word, prefix: Char?) {
+        val previous = lastOrNull() ?: prefix
+        val clean = word.text.replace(extraDot, "।")
+        val text = if (previous == '।') clean.replaceFirst(trailingDots, "") else clean
+        if (text.isEmpty()) return
+        if (previous != null && previous != '\n' && !word.join) append(' ')
+        append(text)
     }
 
     private fun words(event: JSONObject, key: String) =
